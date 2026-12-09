@@ -116,14 +116,19 @@ Ce sont des valeurs cibles : leur application sur les appareils reste à confirm
 - **Mesure** : Shelly EM gen 1, une pince sur la ligne venant de l'Epever, une sur la phase du GTN. La consommation maison est la somme des deux.
 - **Tableau garage** (3 m du tableau maison, câble 4 mm²) : différentiel 30 mA 2P 40 A type A en tête, départ C20 vers la maison, départ C10 vers une prise dédiée au GTN-1000. Piquet de terre commun maison/garage, refait avec la liaison garage – tableau maison (résistance de terre non encore mesurée).
 
-### 3.5 Routeur solaire (dérivation du surplus)
+### 3.5 Routeurs solaires (dérivation du surplus)
 
-- Basé sur le composant ESPHome `offsr` de SeByDocKy, adapté pour le 24 V (puis 12/24/48 V sélectionnable à la volée).
-- Matériel : ESP32, DAC GP8403 (0–10 V), SSR à angle de phase LSA, PZEM-004T pour le retour de puissance réelle.
-- Lecture de la batterie en Bluetooth (annonces Victron), autonome, sans dépendre de Home Assistant.
-- Charge : radiateur à bain d'huile en test, puis ballon ECS (1500 W max).
-- Test en 24 V validé le 10 novembre 2026.
+Deux routeurs indépendants, tous deux issus du travail de SeByDocKy, lisent la batterie en Bluetooth (annonces Victron) sans dépendre de Home Assistant. Ils dévient le surplus solaire vers une résistance quand la batterie est pleine.
+
+**offsr** : ESP32, DAC GP8403 (0–10 V), SSR à angle de phase LSA, PZEM-004T pour le retour de puissance réelle.
+- Composant ESPHome `offsr`, adapté au 24 V (puis 12/24/48 V sélectionnable à la volée).
+- Charge actuelle (V1.5) : radiateur à bain d'huile à thermostat mécanique, en test. Test en 24 V validé le 10 novembre 2026.
+- **V2 : radiateur Acova 1000 W** (modèle à confirmer, voir section 5).
 - Boîtier imprimé en 3D (3 modules, fixation murale).
+
+**La mini** : ESP32, une sortie, écran OLED 0,66", sonde de température DS18B20, version ESPHome 24/48 V. Pas de PZEM. La pince Hall HSTS016L reste en secours, la mesure de batterie se fait en Bluetooth.
+- Testée sur le pool gel réel aux vacances de la Toussaint 2026 avec un radiateur soufflant modifié : il a chauffé quand il y avait du surplus et la batterie pleine.
+- **V2 : ballon d'eau chaude 1200 W**, la sonde de température servant à suivre le ballon.
 
 ### 3.6 Supervision et domotique
 
@@ -182,7 +187,7 @@ flowchart LR
     BUS <--> BAT["Pool gel 24 V / 600 Ah<br/>6× 12 V 200 Ah (2S3P)<br/>+ équilibreur"]
     BUS --> GTN["GTN-1000<br/>(appoint)"]
     BUS -. "mesure BLE" .-> RT["Routeur solaire offsr<br/>ESP32 + GP8403 + LSA"]
-    RT --> ECS["Radiateur test<br/>puis ballon ECS"]
+    RT --> ECS["Radiateur bain d'huile (test)<br/>V2 : Acova 1000 W"]
     EP -->|"230 V"| TG["Tableau garage"]
     GTN -->|"230 V"| TG
     TG --> TM["Tableau maison"]
@@ -206,6 +211,7 @@ Le passage en V2 s'appuie sur l'arrivée des **deux batteries LiFePO4 Cloud Ener
 | Moniteur de batterie | BMV à 550 Ah + équilibreur | BMV à 300 Ah, équilibreur retiré |
 | Supervision | Shelly + ESPHome | Écosystème Victron (GX) + Home Assistant |
 | Recharge de secours | Aucune | Groupe Parkside via l'EasySolar |
+| Routage du surplus | offsr : radiateur bain d'huile (test) | offsr : radiateur Acova 1000 W, la mini : ballon 1200 W |
 
 ### Données constructeur (fiche revendeur, à confirmer sur l'étiquette)
 
@@ -233,6 +239,8 @@ Le passage en V2 s'appuie sur l'arrivée des **deux batteries LiFePO4 Cloud Ener
 - **Ancien pack gel** : ne pas le garder en parallèle, profils de charge incompatibles.
 - **Hiver, chalet fermé** : laisser les batteries à 50–70 % de charge, ouvrir le sectionneur positif et éteindre l'onduleur.
 - **Température du garage** : mesurée par une sonde Auriol. Elle est passée d'environ 15 °C mi-octobre à 5,2 °C le 9 décembre, en baisse continue, avec un extérieur proche de 0 °C. Le minimum de 8 °C estimé auparavant est déjà dépassé et l'hiver commence. Le stockage hors charge ne pose pas de problème au LiFePO4, mais la charge est interdite sous 0 °C : vérifier la température du garage au retour au printemps avant de relancer les chargeurs.
+- **Routeurs et charges cumulées** : 1000 W (Acova) + 1200 W (ballon) = 2200 W, pour 2400 W continus à l'EasySolar. Si les deux routent à fond, il reste environ 200 W pour la maison. Les deux routeurs ne se parlent pas : à seuils identiques ils se disputent le surplus. Décaler leurs tensions de démarrage.
+- **Radiateur Acova** : le SSR LSA agit par angle de phase. Cela ne convient qu'à une charge purement résistive. Un radiateur à électronique intégrée ou à fil pilote ne le supporte pas. Vérifier le modèle exact avant raccordement. Le thermostat du radiateur et celui du ballon restent en série, car un SSR qui claque en court-circuit laisse la charge à pleine puissance.
 - **Groupe de secours** : limiter le courant d'entrée AC de l'EasySolar à environ 3,5 A (≈ 800 W), déclarer l'entrée « Générateur » dans le GX, groupe toujours à l'extérieur. Seuil conseillé de lancement : environ 30 % de SOC.
 
 ---
@@ -250,7 +258,9 @@ Le passage en V2 s'appuie sur l'arrivée des **deux batteries LiFePO4 Cloud Ener
 - [ ] **Mini installation** : vérifier le profil de charge gel et la compensation en température du 75/15 (pics de 15–16 V)
 - [ ] **Mini installation** : le pack se comporte comme s'il avait bien moins que 54 Ah (descente de 12,1 V à 10,5 V en quelques heures sous 0,3 A). Une des trois batteries est soupçonnée faible depuis le départ. Au retour sur place, les tester une par une (tension à vide après charge séparée, test en charge, fusible, câble) et retirer celle qui décroche
 - [ ] Tableau garage définitif (le tableau actuel est minimal)
-- [ ] Routeur solaire : passage du radiateur de test au ballon ECS
+- [ ] Routeur offsr : remplacer le radiateur de test par le radiateur Acova 1000 W en V2 (après vérification du modèle)
+- [ ] La mini : raccorder le ballon 1200 W en V2
+- [ ] Décaler les seuils des deux routeurs pour qu'ils ne se concurrencent pas
 - [ ] Mesurer le vrai talon de consommation en occupation (80–100 W estimés)
 - [ ] Bascule V2 (batteries et EasySolar-II)
 
