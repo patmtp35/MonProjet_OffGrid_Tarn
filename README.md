@@ -39,8 +39,17 @@ Le « talon » en occupation est estimé à 80–100 W (frigo compris), valeur �
 
 | Version | État | Contenu |
 |---|---|---|
+| **V1** | Historique | Pool gel 24 V, Epever UP1500 + eSmart3 + SmartSolar 100/30. D'après la photo, pas encore de GTN-1000 ni de tableau garage |
 | **V1.5** | **En service (actuelle)** | Pool gel 24 V, Epever UP1500 + eSmart3 + SmartSolar 100/30, GTN-1000 en appoint, routeur solaire, HA |
 | **V2** | Prévue | 2× batteries LiFePO4 Cloud Energy 24 V 150 Ah en parallèle, Victron EasySolar-II GX 24/3000 |
+
+### Photos du tableau
+
+| **V1.5 (actuelle)** | **V1 (historique)** |
+|:---:|:---:|
+| <img src="images/v1-5-tableau-garage.jpg" alt="Tableau de la V1.5 : GTN-1000, Epever UP1500, eSmart3, SmartSolar 100/30, tableau garage" width="420"> | <img src="images/v1-tableau-garage.jpg" alt="Tableau de la V1 : Epever UP1500, eSmart3, SmartSolar 100/30, combiner PV HA-8Ways" width="420"> |
+
+De gauche à droite et de haut en bas sur la V1.5 : tableau garage, combiner PV, sectionneurs DC, SmartSolar 100/30, GTN-1000, Epever UP1500, eSmart3, équilibreur, busbars et shunt, Shelly EM.
 
 ---
 
