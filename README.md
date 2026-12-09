@@ -123,7 +123,7 @@ Deux routeurs indépendants, tous deux issus du travail de SeByDocKy, lisent la 
 **offsr** : ESP32, DAC GP8403 (0–10 V), SSR à angle de phase LSA, PZEM-004T pour le retour de puissance réelle.
 - Composant ESPHome `offsr`, adapté au 24 V (puis 12/24/48 V sélectionnable à la volée).
 - Charge actuelle (V1.5) : radiateur à bain d'huile à thermostat mécanique, en test. Test en 24 V validé le 10 novembre 2026.
-- **V2 : radiateur Acova 1000 W** (modèle à confirmer, voir section 5).
+- **V2 : radiateur Acova 1000 W**, dont le thermostat électronique d'origine a été remplacé par un thermostat mécanique 16 A (charge purement résistive, compatible avec l'angle de phase).
 - Boîtier imprimé en 3D (3 modules, fixation murale).
 
 **La mini** : ESP32, une sortie, écran OLED 0,66", sonde de température DS18B20, version ESPHome 24/48 V. Pas de PZEM. La pince Hall HSTS016L reste en secours, la mesure de batterie se fait en Bluetooth.
@@ -240,7 +240,7 @@ Le passage en V2 s'appuie sur l'arrivée des **deux batteries LiFePO4 Cloud Ener
 - **Hiver, chalet fermé** : laisser les batteries à 50–70 % de charge, ouvrir le sectionneur positif et éteindre l'onduleur.
 - **Température du garage** : mesurée par une sonde Auriol. Elle est passée d'environ 15 °C mi-octobre à 5,2 °C le 9 décembre, en baisse continue, avec un extérieur proche de 0 °C. Le minimum de 8 °C estimé auparavant est déjà dépassé et l'hiver commence. Le stockage hors charge ne pose pas de problème au LiFePO4, mais la charge est interdite sous 0 °C : vérifier la température du garage au retour au printemps avant de relancer les chargeurs.
 - **Routeurs et charges cumulées** : 1000 W (Acova) + 1200 W (ballon) = 2200 W, pour 2400 W continus à l'EasySolar. Si les deux routent à fond, il reste environ 200 W pour la maison. Les deux routeurs ne se parlent pas : à seuils identiques ils se disputent le surplus. Décaler leurs tensions de démarrage.
-- **Radiateur Acova** : le SSR LSA agit par angle de phase. Cela ne convient qu'à une charge purement résistive. Un radiateur à électronique intégrée ou à fil pilote ne le supporte pas. Vérifier le modèle exact avant raccordement. Le thermostat du radiateur et celui du ballon restent en série, car un SSR qui claque en court-circuit laisse la charge à pleine puissance.
+- **Radiateur Acova** : le thermostat électronique a été remplacé par un mécanique 16 A, ce qui rend le radiateur compatible avec la commande par angle de phase du SSR LSA. Vérifier que la sécurité thermique d'origine du radiateur (limiteur ou fusible thermique) est toujours en série. Un SSR qui claque en court-circuit laisse la charge à pleine puissance : thermostat et sécurité du radiateur, comme celui du ballon, restent le dernier rempart.
 - **Groupe de secours** : limiter le courant d'entrée AC de l'EasySolar à environ 3,5 A (≈ 800 W), déclarer l'entrée « Générateur » dans le GX, groupe toujours à l'extérieur. Seuil conseillé de lancement : environ 30 % de SOC.
 
 ---
@@ -258,7 +258,7 @@ Le passage en V2 s'appuie sur l'arrivée des **deux batteries LiFePO4 Cloud Ener
 - [ ] **Mini installation** : vérifier le profil de charge gel et la compensation en température du 75/15 (pics de 15–16 V)
 - [ ] **Mini installation** : le pack se comporte comme s'il avait bien moins que 54 Ah (descente de 12,1 V à 10,5 V en quelques heures sous 0,3 A). Une des trois batteries est soupçonnée faible depuis le départ. Au retour sur place, les tester une par une (tension à vide après charge séparée, test en charge, fusible, câble) et retirer celle qui décroche
 - [ ] Tableau garage définitif (le tableau actuel est minimal)
-- [ ] Routeur offsr : remplacer le radiateur de test par le radiateur Acova 1000 W en V2 (après vérification du modèle)
+- [ ] Routeur offsr : remplacer le radiateur de test par le radiateur Acova 1000 W en V2
 - [ ] La mini : raccorder le ballon 1200 W en V2
 - [ ] Décaler les seuils des deux routeurs pour qu'ils ne se concurrencent pas
 - [ ] Mesurer le vrai talon de consommation en occupation (80–100 W estimés)
