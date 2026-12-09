@@ -33,6 +33,15 @@ Le « talon » en occupation est estimé à 80–100 W (frigo compris), valeur �
 - Hiver rude, neige : structures de panneaux pensées pour être rabattues.
 - Budget maîtrisé : réemploi de matériel, composants ESPHome maison.
 
+### Deux modes de fonctionnement
+
+| Période | Ce qui tourne |
+|---|---|
+| **Occupation** (printemps à automne) | L'installation principale 24 V (V1.5 aujourd'hui), avec tout ce qu'elle alimente |
+| **Hiver, chalet fermé** | L'installation principale est **entièrement coupée**. Seule la **mini installation 12 V** reste en service, sans aucun lien avec le 24 V, pour alimenter Home Assistant, une caméra et un galet 4G (section 3.7) |
+
+Conséquence : en hiver, les capteurs de l'installation 24 V (BMV, etc.) apparaissent « indisponibles » dans Home Assistant, c'est normal.
+
 ---
 
 ## 2. Versions
@@ -123,7 +132,7 @@ Ce sont des valeurs cibles : leur application sur les appareils reste à confirm
 | **Home Assistant Green** (installation vierge, accès distant Nabu Casa) | En service |
 | **Zigbee2MQTT** (clé Nabu Casa) pour les capteurs | En service |
 | **Shelly EM** (conso maison, GTN) | En service |
-| **BMV** (tension, courant, SOC) | En service. Le SOC affiché était trop optimiste (resynchronisation trop précoce), correction en cours |
+| **BMV** (tension, courant, SOC) | En service en occupation, indisponible en hiver (24 V coupé). Le SOC affiché était trop optimiste (resynchronisation trop précoce), correction en cours |
 | **SmartSolar 100/30** via VE.Direct / ESPHome | Adaptation du code en cours |
 | **eSmart3** via ESP32 + RS485 (ESPHome) | Test du 9 nov. sans réponse du régulateur, piste Bluetooth BT-02 à l'étude |
 | **Epever UP1500** (données) | Lecture directe sans résultat pour l'instant ; le boîtier WiFi Epever fonctionne par le cloud. Sujet devenu secondaire avec le remplacement prévu en V2 |
@@ -133,13 +142,27 @@ Boîtiers ESP imprimés en 3D sur rail DIN, alimentés en 5 V depuis le bus batt
 
 ### 3.7 Installation 12 V d'hiver (indépendante)
 
-Quand le chalet est fermé, tout le 24 V est éteint. Une **mini installation 12 V** indépendante reste en service :
+Quand le chalet est fermé, tout le 24 V est éteint. Une **mini installation 12 V**, totalement indépendante, reste en service. Elle n'alimente que : **Home Assistant (HA Green), une caméra et un galet 4G**.
 
-- 2 batteries gel 12 V / 18 Ah en parallèle (36 Ah)
-- 2 panneaux en série : SR110-36M (110 W) et Photowatt PW6-BIPV1-276 (120 Wp)
-- SmartSolar MPPT 75/15 + Smart Battery Sense en VE.Smart
-- Routeur 4G Cudy LT500D, galet 4G, HA Green
-- Charges alimentées par la sortie LOAD du contrôleur (coupure basse tension matérielle conservée)
+| | |
+|---|---|
+| **Batteries** | 2× gel 12 V / 18 Ah en parallèle : 36 Ah, 432 Wh bruts, environ 216 Wh utiles à 50 % de décharge. Chargées à fond séparément avant le couplage. Une troisième batterie du même lot est possible |
+| **Panneaux** | Superwatt SR110-36M (110 W, Voc 22,65 V, Isc 6,22 A) + Photowatt PW6-BIPV1-276 (120 Wp, Voc 21,89 V, Isc 7,67 A, courant inverse max 24 A). Posés au sol contre le mur (sud-est / sud, inclinaisons différentes), câblés **en série** |
+| **Contrôleur** | Victron SmartSolar MPPT 75/15 (a remplacé un contrôleur Y&H 40 A) + Smart Battery Sense en VE.Smart |
+| **Charges** | Toutes sur la **sortie LOAD** du contrôleur, jamais directement sur les batteries : HA Green via un convertisseur 12 V, galet 4G via un module USB Linkstyle 3 ports (78 W, ports indépendants), caméra |
+
+**Pourquoi la série** : en parallèle, par temps gris, la tension des panneaux (36 cellules) est trop basse pour que le Victron démarre (il lui faut environ la tension batterie + 5 V). En série, Voc ≈ 44,5 V (≈ 56 V à froid), sous les 75 V du contrôleur, et le courant du string reste d'environ 6 A. La contrepartie est une perte par dépareillement des deux panneaux, estimée à 10–25 % par soleil direct.
+
+#### Mesures relevées dans Home Assistant (25 novembre – 9 décembre)
+
+| | Valeur |
+|---|---|
+| Consommation sur la sortie LOAD | ≈ 0,31 A en moyenne, soit environ 4 W ou 90–95 Wh par jour |
+| Production | de 10 à 230 Wh par jour, ≈ 165 Wh en moyenne ; journées grises à 40 et 50 Wh |
+| Autonomie sans soleil (calcul) | ≈ 216 Wh / 4 W, soit environ 2,5 jours depuis une batterie pleine |
+| Tension batterie | moyenne journalière de 11,6 à 13,0 V ; **creux à 10,5–10,8 V à 5 reprises** ; pics de 15 à 16 V à 4 reprises |
+
+Les deux capteurs (Smart Battery Sense et contrôleur) donnent les mêmes valeurs. Quelques pics de courant au-delà de 15 A sur la sortie LOAD dépassent sa limite : ce sont très probablement des lectures aberrantes.
 
 ---
 
@@ -223,6 +246,9 @@ Le passage en V2 s'appuie sur l'arrivée des **deux batteries LiFePO4 Cloud Ener
 - [ ] Remplacer la pile de la sonde Auriol du garage (batterie faible)
 - [ ] Raccorder des panneaux sur le SmartSolar 100/30 et le protéger (disjoncteur C30 disponible)
 - [ ] Remonter les données de l'eSmart3 vers Home Assistant
+- [ ] **Mini installation** : vérifier le réglage de la sortie LOAD du SmartSolar 75/15 (coupure vers 11,8 V, reconnexion vers 13 V, mode BatteryLife désactivé) : des creux à 10,5–10,8 V montrent que la coupure ne joue pas comme prévu
+- [ ] **Mini installation** : vérifier le profil de charge gel et la compensation en température du 75/15 (pics de 15–16 V)
+- [ ] **Mini installation** : ajouter une troisième batterie du même lot, ou davantage de production, pour les séries de jours gris
 - [ ] Tableau garage définitif (le tableau actuel est minimal)
 - [ ] Routeur solaire : passage du radiateur de test au ballon ECS
 - [ ] Mesurer le vrai talon de consommation en occupation (80–100 W estimés)
