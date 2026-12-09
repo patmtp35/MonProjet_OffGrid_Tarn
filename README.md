@@ -146,7 +146,7 @@ Quand le chalet est fermé, tout le 24 V est éteint. Une **mini installation 12
 
 | | |
 |---|---|
-| **Batteries** | 2× gel 12 V / 18 Ah en parallèle : 36 Ah, 432 Wh bruts, environ 216 Wh utiles à 50 % de décharge. Chargées à fond séparément avant le couplage. Une troisième batterie du même lot est possible |
+| **Batteries** | 3× gel 12 V / 18 Ah du même lot en parallèle : 54 Ah, 648 Wh bruts, environ 324 Wh utiles à 50 % de décharge. Chargées à fond séparément avant le couplage |
 | **Panneaux** | Superwatt SR110-36M (110 W, Voc 22,65 V, Isc 6,22 A) + Photowatt PW6-BIPV1-276 (120 Wp, Voc 21,89 V, Isc 7,67 A, courant inverse max 24 A). Posés au sol contre le mur (sud-est / sud, inclinaisons différentes), câblés **en série** |
 | **Contrôleur** | Victron SmartSolar MPPT 75/15 (a remplacé un contrôleur Y&H 40 A) + Smart Battery Sense en VE.Smart |
 | **Charges** | Toutes sur la **sortie LOAD** du contrôleur, jamais directement sur les batteries : HA Green via un convertisseur 12 V, galet 4G via un module USB Linkstyle 3 ports (78 W, ports indépendants), caméra |
@@ -159,7 +159,7 @@ Quand le chalet est fermé, tout le 24 V est éteint. Une **mini installation 12
 |---|---|
 | Consommation sur la sortie LOAD | ≈ 0,31 A en moyenne, soit environ 4 W ou 90–95 Wh par jour |
 | Production | de 10 à 230 Wh par jour, ≈ 165 Wh en moyenne ; journées grises à 40 et 50 Wh |
-| Autonomie sans soleil (calcul) | ≈ 216 Wh / 4 W, soit environ 2,5 jours depuis une batterie pleine |
+| Autonomie sans soleil (calcul) | ≈ 324 Wh / 4 W, soit environ 3,4 jours depuis une batterie pleine |
 | Tension batterie | moyenne journalière de 11,6 à 13,0 V ; **creux à 10,5–10,8 V à 5 reprises** ; pics de 15 à 16 V à 4 reprises |
 
 Les deux capteurs (Smart Battery Sense et contrôleur) donnent les mêmes valeurs. Quelques pics de courant au-delà de 15 A sur la sortie LOAD dépassent sa limite : ce sont très probablement des lectures aberrantes.
@@ -248,7 +248,7 @@ Le passage en V2 s'appuie sur l'arrivée des **deux batteries LiFePO4 Cloud Ener
 - [ ] Remonter les données de l'eSmart3 vers Home Assistant
 - [ ] **Mini installation** : vérifier le réglage de la sortie LOAD du SmartSolar 75/15 (coupure vers 11,8 V, reconnexion vers 13 V, mode BatteryLife désactivé) : des creux à 10,5–10,8 V montrent que la coupure ne joue pas comme prévu
 - [ ] **Mini installation** : vérifier le profil de charge gel et la compensation en température du 75/15 (pics de 15–16 V)
-- [ ] **Mini installation** : ajouter une troisième batterie du même lot, ou davantage de production, pour les séries de jours gris
+- [ ] **Mini installation** : le pack se comporte comme s'il avait bien moins que 54 Ah (descente de 12,1 V à 10,5 V en quelques heures sous 0,3 A). Contrôler les trois batteries une par une (tension, fusible, câble) au retour sur place
 - [ ] Tableau garage définitif (le tableau actuel est minimal)
 - [ ] Routeur solaire : passage du radiateur de test au ballon ECS
 - [ ] Mesurer le vrai talon de consommation en occupation (80–100 W estimés)
