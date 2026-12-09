@@ -248,7 +248,7 @@ Le passage en V2 s'appuie sur l'arrivée des **deux batteries LiFePO4 Cloud Ener
 - [ ] Remonter les données de l'eSmart3 vers Home Assistant
 - [ ] **Mini installation** : vérifier le réglage de la sortie LOAD du SmartSolar 75/15 (coupure vers 11,8 V, reconnexion vers 13 V, mode BatteryLife désactivé) : des creux à 10,5–10,8 V montrent que la coupure ne joue pas comme prévu
 - [ ] **Mini installation** : vérifier le profil de charge gel et la compensation en température du 75/15 (pics de 15–16 V)
-- [ ] **Mini installation** : le pack se comporte comme s'il avait bien moins que 54 Ah (descente de 12,1 V à 10,5 V en quelques heures sous 0,3 A). Contrôler les trois batteries une par une (tension, fusible, câble) au retour sur place
+- [ ] **Mini installation** : le pack se comporte comme s'il avait bien moins que 54 Ah (descente de 12,1 V à 10,5 V en quelques heures sous 0,3 A). Une des trois batteries est soupçonnée faible depuis le départ. Au retour sur place, les tester une par une (tension à vide après charge séparée, test en charge, fusible, câble) et retirer celle qui décroche
 - [ ] Tableau garage définitif (le tableau actuel est minimal)
 - [ ] Routeur solaire : passage du radiateur de test au ballon ECS
 - [ ] Mesurer le vrai talon de consommation en occupation (80–100 W estimés)
